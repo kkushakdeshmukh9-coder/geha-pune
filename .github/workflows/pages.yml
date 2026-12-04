@@ -1,15 +1,19 @@
 name: Deploy GitHub Pages
+
 on:
   push:
     branches: [main]
   workflow_dispatch:
+
 permissions:
   contents: read
   pages: write
   id-token: write
+
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
+
 jobs:
   deploy:
     environment:
@@ -18,9 +22,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Prepare site
+        run: |
+          mkdir -p _site/assets/instagram
+          cp index.html thanks.html .nojekyll _site/
+          # Publish flyer JPEGs only, not _src/*.b64 or workflow files.
+          find assets/instagram -maxdepth 1 -type f \( -name '*.jpg' -o -name '*.jpeg' -o -name '*.png' -o -name '*.webp' -o -name '*.svg' \) -exec cp {} _site/assets/instagram/ \;
+
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'
+          path: _site
+
       - id: deployment
         uses: actions/deploy-pages@v4
