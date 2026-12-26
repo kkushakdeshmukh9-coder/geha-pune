@@ -58,6 +58,5 @@ jobs:
             echo "No MP4 changes"
             exit 0
           fi
-          git pull --rebase
           git commit -m "Add Instagram reel videos (decoded from source)"
           git push
